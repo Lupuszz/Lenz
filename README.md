@@ -80,7 +80,7 @@ The interval controls snapshot refreshes in the main dashboard. **It does not co
 
 ## 📊 Application Size
 
-A release build of `Lenz.exe` is approximately **9.2 MB**. The complete distribution is larger when FFmpeg is included. The repository does not include the FFmpeg executable; see [FFmpeg dependency](#ffmpeg-dependency).
+A release build of `Lenz.exe` is approximately **9.2 MB**. The Windows release package also includes FFmpeg for RTSP Focus Mode, so the download is larger than the application executable alone.
 
 ---
 
@@ -121,9 +121,9 @@ The dashboard monitors multiple cameras through snapshots without maintaining an
 1. Open the repository's **Releases** page.
 2. Download and extract the Windows release package.
 3. Run `Lenz.exe`.
-4. Make sure FFmpeg is available if you want to use RTSP Focus Mode.
+4. Use RTSP Focus Mode when needed; FFmpeg is included in the package.
 
-Expected layout when using a local FFmpeg copy:
+The release package contains:
 
 ```text
 Lenz/
@@ -131,6 +131,8 @@ Lenz/
 └── bin/
     └── ffmpeg.exe
 ```
+
+Third-party license files are included in `THIRD-PARTY-LICENSES/`.
 
 ### Build from source
 
@@ -143,13 +145,13 @@ cargo build --release
 cargo run --release
 ```
 
-The build executable is normally generated under `target/release/`. For RTSP Focus Mode, place a compatible FFmpeg executable at `bin/ffmpeg.exe` or make `ffmpeg` available through the system `PATH`.
+The build executable is normally generated under `target/release/`. For local RTSP Focus Mode testing, place a compatible FFmpeg executable at `bin/ffmpeg.exe` or make `ffmpeg` available through the system `PATH`. Published GitHub releases are packaged with FFmpeg automatically.
 
 On Windows, `rc.exe` from the Windows SDK is used to embed the application icon when available.
 
 ### FFmpeg dependency
 
-The FFmpeg binary is excluded from this repository because it is a large third-party executable with separate distribution and licensing terms. Obtain a compatible FFmpeg build from a source you trust and review its license before redistributing it with LENZ.
+The FFmpeg binary is not stored in this repository. When a GitHub release is published, its Windows package is built with the x64 LGPL FFmpeg 9.1 build from [FFmpeg-Builds](https://github.com/FFmpeg-Builds/FFmpeg-Builds). Its archive checksum is verified during packaging, and the FFmpeg LGPL and build-provider license files and source links are included in the release package under `THIRD-PARTY-LICENSES/`. Review those terms before redistributing the package.
 
 ---
 
@@ -182,7 +184,7 @@ Use camera groups, search, grid layouts, and pagination to navigate the availabl
 
 ### 5. Open an RTSP stream
 
-Double-click a camera tile to open its live stream in Focus Mode. FFmpeg must be available for this feature. Press `Esc` or use the return-to-grid control to go back.
+Double-click a camera tile to open its live stream in Focus Mode. FFmpeg is included in release packages; for local builds, make it available at `bin/ffmpeg.exe` or on `PATH`. Press `Esc` or use the return-to-grid control to go back.
 
 ---
 

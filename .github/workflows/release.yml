@@ -1,0 +1,111 @@
+name: Build Windows release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release tag to attach the Lenz package to
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out release source
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Lenz
+        run: cargo build --release --locked
+
+      - name: Package Lenz with FFmpeg
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $assetName = 'ffmpeg-n9.1-latest-win64-lgpl-9.1.zip'
+          $ffmpegBaseUrl = 'https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest'
+          $downloadRoot = Join-Path $env:RUNNER_TEMP 'ffmpeg-download'
+          $extractRoot = Join-Path $env:RUNNER_TEMP 'ffmpeg-extracted'
+          $packageRoot = Join-Path $env:RUNNER_TEMP 'Lenz'
+          $licensesRoot = Join-Path $packageRoot 'THIRD-PARTY-LICENSES'
+          New-Item -ItemType Directory -Force -Path $downloadRoot, $extractRoot, $packageRoot, $licensesRoot | Out-Null
+
+          $archivePath = Join-Path $downloadRoot $assetName
+          $checksumsPath = Join-Path $downloadRoot 'checksums.sha256'
+          Invoke-WebRequest -Uri "$ffmpegBaseUrl/$assetName" -OutFile $archivePath
+          Invoke-WebRequest -Uri "$ffmpegBaseUrl/checksums.sha256" -OutFile $checksumsPath
+
+          $checksumLine = Get-Content $checksumsPath | Where-Object { $_ -match [regex]::Escape($assetName) } | Select-Object -First 1
+          if (-not $checksumLine) {
+            throw "Could not find the SHA-256 checksum for $assetName."
+          }
+          $checksumMatch = [regex]::Match($checksumLine, '^([0-9a-fA-F]{64})\s+')
+          if (-not $checksumMatch.Success) {
+            throw "Could not parse the SHA-256 checksum for $assetName."
+          }
+          $expectedHash = $checksumMatch.Groups[1].Value
+          $actualHash = (Get-FileHash -Path $archivePath -Algorithm SHA256).Hash
+          if ($actualHash -ne $expectedHash) {
+            throw "FFmpeg archive checksum mismatch."
+          }
+
+          Expand-Archive -Path $archivePath -DestinationPath $extractRoot
+          $ffmpeg = Get-ChildItem -Path $extractRoot -Filter 'ffmpeg.exe' -File -Recurse | Select-Object -First 1
+          if (-not $ffmpeg) {
+            throw 'The FFmpeg archive did not contain ffmpeg.exe.'
+          }
+          $ffmpegVersion = & $ffmpeg.FullName -version | Select-Object -First 1
+          if ($LASTEXITCODE -ne 0) {
+            throw 'The bundled FFmpeg executable did not start successfully.'
+          }
+
+          $binRoot = Join-Path $packageRoot 'bin'
+          New-Item -ItemType Directory -Force -Path $binRoot | Out-Null
+          Copy-Item -Path 'target/release/cctv-viewer.exe' -Destination (Join-Path $packageRoot 'Lenz.exe')
+          Copy-Item -Path $ffmpeg.FullName -Destination (Join-Path $binRoot 'ffmpeg.exe')
+
+          Invoke-WebRequest `
+            -Uri 'https://raw.githubusercontent.com/FFmpeg/FFmpeg/n9.1/COPYING.LGPLv2.1' `
+            -OutFile (Join-Path $licensesRoot 'FFmpeg-LGPL-2.1.txt')
+          Invoke-WebRequest `
+            -Uri 'https://raw.githubusercontent.com/FFmpeg-Builds/FFmpeg-Builds/master/LICENSE' `
+            -OutFile (Join-Path $licensesRoot 'FFmpeg-Builds-LICENSE.txt')
+          $archiveLicenses = Get-ChildItem -Path $extractRoot -File -Recurse |
+            Where-Object { $_.Name -match '^(COPYING|LICENSE|NOTICE)([-_.].*)?$' }
+          foreach ($license in $archiveLicenses) {
+            $relativePath = [IO.Path]::GetRelativePath($extractRoot, $license.FullName)
+            $licensePath = Join-Path $licensesRoot (Join-Path 'FFmpeg-Builds' $relativePath)
+            New-Item -ItemType Directory -Force -Path (Split-Path $licensePath) | Out-Null
+            Copy-Item -Path $license.FullName -Destination $licensePath
+          }
+          @"
+          LENZ WINDOWS RELEASE - THIRD-PARTY NOTICE
+
+          This package includes the x64 Windows LGPL build of FFmpeg 9.1 published
+          by FFmpeg-Builds. The FFmpeg executable is a separate third-party program.
+
+          FFmpeg source: https://github.com/FFmpeg/FFmpeg/tree/n9.1
+          Build scripts and configuration: https://github.com/FFmpeg-Builds/FFmpeg-Builds
+          Downloaded archive: $assetName
+          FFmpeg build: $ffmpegVersion
+
+          See the accompanying license files for license terms.
+          "@ | Set-Content -Path (Join-Path $licensesRoot 'FFmpeg-NOTICE.txt')
+
+          $tag = $env:RELEASE_TAG
+          $archiveName = "Lenz-$tag-windows-x64.zip"
+          $archivePath = Join-Path $env:RUNNER_TEMP $archiveName
+          Compress-Archive -Path (Join-Path $packageRoot '*') -DestinationPath $archivePath
+          gh release upload $tag $archivePath --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
