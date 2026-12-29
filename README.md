@@ -28,6 +28,82 @@ LENZ is not a feature-for-feature replacement for iVMS-4200. Resource usage and 
 
 ---
 
+## ⚡ LENZ vs iVMS-4200 — The Lightweight Revolution
+
+Why run a heavyweight surveillance client when all you need is efficient camera monitoring?
+
+Before developing LENZ, I used Hikvision iVMS-4200 for everyday CCTV monitoring. It worked, but its resource footprint was considerably larger than what I needed for my daily workflow.
+
+So I built LENZ with a different philosophy: **Less overhead. Fewer processes. Smarter monitoring.**
+
+### 📊 Side-by-Side Comparison
+
+| Metric | Hikvision iVMS-4200 | LENZ |
+|---|---:|---:|
+| Application Size | 2 GB+ | ~8 MB |
+| Running Processes | 11 processes | 1 process |
+| Architecture | Full surveillance suite | Lightweight monitoring client |
+| Main Dashboard | Video surveillance client | ISAPI snapshots |
+| Live Camera View | Continuous streaming | On-demand RTSP |
+| Core Technology | Hikvision software stack | Rust |
+
+### 🚀 The Difference at a Glance
+
+<table>
+<tr>
+<td align="center" width="50%">
+
+**iVMS-4200**
+
+**2 GB+**
+
+Application Size
+
+🔴 **11 Processes**
+
+</td>
+<td align="center" width="50%">
+
+**LENZ**
+
+**~8 MB**
+
+Application Size
+
+🟢 **1 Process**
+
+</td>
+</tr>
+</table>
+
+### 📉 A Dramatically Smaller Footprint
+
+- ~99.6% smaller application executable compared with a 2 GB reference.
+- ~91% fewer processes based on the observed process counts.
+- Built with Rust for a focused, lightweight desktop experience.
+- No need to maintain multiple RTSP streams just to monitor the camera dashboard.
+
+### 🧠 Why Is LENZ Different?
+
+LENZ uses a different monitoring approach:
+
+- **ISAPI Snapshot Retrieval:** Fetches periodic camera snapshots instead of maintaining multiple continuous video streams.
+- **On-Demand RTSP:** Opens a live stream only when a camera is selected in Focus Mode.
+- **Rust-Powered:** A native desktop application designed to keep overhead low.
+
+### 💡 The Philosophy
+
+> “You don't always need a massive surveillance suite to monitor your cameras.
+>
+> Sometimes, you just need the essentials — delivered efficiently.”
+
+**LENZ — Monitor Smarter. Run Lighter.**
+
+> [!NOTE]
+> These figures represent observations from my own setup, not a controlled benchmark. Actual application size and process counts may vary depending on software versions, configuration, and system environment. The process comparison refers to the main dashboard; RTSP Focus Mode may launch an additional FFmpeg process.
+
+---
+
 ## ✨ Features
 
 ### 📸 Snapshot-Based Multi-Camera Dashboard
@@ -80,7 +156,7 @@ The interval controls snapshot refreshes in the main dashboard. **It does not co
 
 ## 📊 Application Size
 
-A release build of `Lenz.exe` is approximately **9.2 MB**. The Windows release package also includes FFmpeg for RTSP Focus Mode, so the download is larger than the application executable alone.
+A release build of `Lenz.exe` is approximately **8 MB**. The Windows release package also includes FFmpeg for RTSP Focus Mode, so the download is larger than the application executable alone.
 
 ---
 
