@@ -63,10 +63,11 @@ jobs:
           if (-not $ffmpeg) {
             throw 'The FFmpeg archive did not contain ffmpeg.exe.'
           }
-          $ffmpegVersion = & $ffmpeg.FullName -version | Select-Object -First 1
+          $ffmpegVersionOutput = & $ffmpeg.FullName -version 2>&1
           if ($LASTEXITCODE -ne 0) {
             throw 'The bundled FFmpeg executable did not start successfully.'
           }
+          $ffmpegVersion = $ffmpegVersionOutput | Select-Object -First 1
 
           $binRoot = Join-Path $packageRoot 'bin'
           New-Item -ItemType Directory -Force -Path $binRoot | Out-Null
