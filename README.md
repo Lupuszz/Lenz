@@ -311,7 +311,7 @@ Contributions and suggestions are welcome. When reporting an issue, include rele
 
 ## 📜 License
 
-No license has been selected yet. A `LICENSE` file must be added before the project is presented as open source or reuse rights are granted.
+This project is licensed under the [MIT License](LICENSE).
 
 ---
 
