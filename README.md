@@ -1,5 +1,7 @@
 # 🔴 LENZ — Lightweight CCTV Monitoring Client
 
+![LENZ CCTV monitoring poster](assets/poster/lenz-poster.jpg)
+
 ### Monitor Smarter. Run Lighter.
 
 **A lightweight Windows desktop application for Hikvision NVR monitoring, built with Rust.**
