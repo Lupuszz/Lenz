@@ -24,7 +24,7 @@ Instead of building another full-scale surveillance management suite, LENZ focus
 - Refreshing snapshots at a configurable interval.
 - Opening an individual camera as a live RTSP stream when needed.
 
-LENZ is not a feature-for-feature replacement for iVMS-4200. Resource usage and application size vary by version, settings, and system, so no direct performance comparison is claimed here.
+LENZ is not a feature-for-feature replacement for iVMS-4200. Resource usage and application size vary by version, settings, and system; see [BENCHMARK.md](benchmark/BENCHMARK.md) for measured results and test limitations.
 
 ---
 
@@ -40,8 +40,9 @@ So I built LENZ with a different philosophy: **Less overhead. Fewer processes. S
 
 | Metric | Hikvision iVMS-4200 | LENZ |
 |---|---:|---:|
-| Application Size | 2 GB+ | ~8 MB |
-| Running Processes | 11 processes | 1 process |
+| Application Size (full package) | ~2.0 GB installation (1.96 GiB) | ~109 MiB runtime package |
+| Running Processes | 26 processes | 1 process |
+| Deployment | Installed application (setup) | Portable (extract and run) |
 | Architecture | Full surveillance suite | Lightweight monitoring client |
 | Main Dashboard | Video surveillance client | ISAPI snapshots |
 | Live Camera View | Continuous streaming | On-demand RTSP |
@@ -55,20 +56,20 @@ So I built LENZ with a different philosophy: **Less overhead. Fewer processes. S
 
 **iVMS-4200**
 
-**2 GB+**
+**~2.0 GB**
 
-Application Size
+Installation Size (1.96 GiB)
 
-🔴 **11 Processes**
+🔴 **26 Processes**
 
 </td>
 <td align="center" width="50%">
 
 **LENZ**
 
-**~8 MB**
+**~109 MiB**
 
-Application Size
+Full Package (8.8 MB exe + FFmpeg)
 
 🟢 **1 Process**
 
@@ -78,8 +79,8 @@ Application Size
 
 ### 📉 A Dramatically Smaller Footprint
 
-- ~99.6% smaller application executable compared with a 2 GB reference.
-- ~91% fewer processes based on the observed process counts.
+- ~94.6% smaller runtime package compared with the measured iVMS-4200 installation (~109 MiB vs ~2.0 GiB).
+- ~96% fewer processes based on the measured process trees (1 vs 26).
 - Built with Rust for a focused, lightweight desktop experience.
 - No need to maintain multiple RTSP streams just to monitor the camera dashboard.
 
@@ -100,7 +101,27 @@ LENZ uses a different monitoring approach:
 **LENZ — Monitor Smarter. Run Lighter.**
 
 > [!NOTE]
-> These figures represent observations from my own setup, not a controlled benchmark. Actual application size and process counts may vary depending on software versions, configuration, and system environment. The process comparison refers to the main dashboard; RTSP Focus Mode may launch an additional FFmpeg process.
+> These figures represent observations from my own setup and may vary depending on software versions, configuration, and system environment. The process comparison refers to the main dashboard; RTSP Focus Mode may launch an additional FFmpeg process. See [BENCHMARK.md](benchmark/BENCHMARK.md) for the measured benchmark and its limitations.
+
+---
+
+## 📈 Performance Comparison
+
+A small real-world benchmark compared LENZ with iVMS-4200 during CCTV monitoring on one Windows 11 machine. Full methodology, screenshots, and limitations: **[benchmark/BENCHMARK.md](benchmark/BENCHMARK.md)**.
+
+| Metric | iVMS-4200 | LENZ |
+|---|---:|---:|
+| Main executable (reference only) | 13.28 MiB | 8.80 MiB |
+| Full runtime / installation footprint | 2,009.29 MiB (1.96 GiB) | 109.34 MiB |
+| Running processes | 26 | 1 |
+| Average working set | 1,318.0 MB | 177.0 MB |
+| Average CPU (all 12 logical cores) | 46.62% | 3.98% |
+
+> [!NOTE]
+> The full runtime/installation row is the appropriate footprint comparison: iVMS-4200 is an installed application (setup) that requires its entire installed folder, whereas LENZ is portable and requires `Lenz.exe` plus `bin\ffmpeg.exe`. Comparing only the main executables (13.28 MiB vs 8.80 MiB) is for reference only and is not an apples-to-apples measure of deployment size.
+
+> [!NOTE]
+> Results are from a single machine and a ~32-second sample. LENZ was tested with a 4×3 ISAPI snapshot grid (`interval_ms=500`, `sub_stream=true`); iVMS-4200 was tested in Main View full-screen live view on the main stream. Because the monitoring modes differ, this is a practical comparison rather than a feature-for-feature benchmark.
 
 ---
 
@@ -156,7 +177,7 @@ The interval controls snapshot refreshes in the main dashboard. **It does not co
 
 ## 📊 Application Size
 
-A release build of `Lenz.exe` is approximately **8 MB**. The Windows release package also includes FFmpeg for RTSP Focus Mode, so the download is larger than the application executable alone.
+A release build of `Lenz.exe` is approximately **8.8 MB** (9,231,872 bytes). LENZ is portable: extract the release package and run `Lenz.exe` directly, with no installer. The Windows release package also includes FFmpeg for RTSP Focus Mode, so the complete runtime package is about **109 MiB**. For a fair footprint comparison with iVMS-4200's installed folder (~2.0 GB), use the full LENZ runtime package (~109 MiB), not `Lenz.exe` alone. LENZ stores its settings in `%APPDATA%\cctv-viewer\config.json`, so it is portable but not fully zero-footprint.
 
 ---
 
